@@ -16,6 +16,12 @@
  */
 package org.apache.wicket.markup.outputTransformer;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.Mockito.mockStatic;
+
+import javax.xml.XMLConstants;
+import javax.xml.transform.TransformerFactory;
+
 import org.apache.wicket.util.tester.WicketTestCase;
 import org.junit.jupiter.api.Test;
 
@@ -25,6 +31,19 @@ import org.junit.jupiter.api.Test;
  */
 class OutputTransformerContainerTest extends WicketTestCase
 {
+	@Test
+	void renderedXsltDisallowsExternalResources() throws Exception
+	{
+		TransformerFactory factory = TransformerFactory.newDefaultInstance();
+		try (var factories = mockStatic(TransformerFactory.class))
+		{
+			factories.when(TransformerFactory::newInstance).thenReturn(factory);
+			executeTest(Page_1.class, "PageExpectedResult_1.html");
+		}
+		assertEquals("", factory.getAttribute(XMLConstants.ACCESS_EXTERNAL_DTD));
+		assertEquals("", factory.getAttribute(XMLConstants.ACCESS_EXTERNAL_STYLESHEET));
+	}
+
 	/**
 	 * @throws Exception
 	 */
